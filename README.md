@@ -40,6 +40,12 @@ They build on macOS, Linux and 64-bit Windows.
 * **File names are case-insensitive** on every OS, as they were on DOS.
   `/p=` also accepts a trailing `/` or `\`.
 
+
+## Documentation
+
+* [docs/MISSIONS.md](docs/MISSIONS.md): how missions ("levels") are put together: mission codes, the planet file, time of day and palette codes, the career's contract chain, random missions and `.MWM` multiplayer missions.
+* [docs/BWD-FORMAT.md](docs/BWD-FORMAT.md): the binary BWD chunk layout.
+
 ## Usage
 
 ```
@@ -127,6 +133,7 @@ wasm/src/mem.c       32-bit address space model (see below)
 wasm/src/dseg.c      the original initialised data segment
 stripwld/src/stripwld.c
 docs/BWD-FORMAT.md   chunk reference worked out during the decompilation
+docs/MISSIONS.md     how missions, planets, palettes and campaigns fit together
 ```
 
 Every function names the address of the routine it was decompiled from,
