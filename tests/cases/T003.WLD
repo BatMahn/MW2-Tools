@@ -1,0 +1,5 @@
+terrain 1 2.5
+now 123 45
+light 1,2,3 4
+ambient 9
+shadedist 0

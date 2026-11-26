@@ -1,0 +1,9 @@
+Converting T081.wld to T081.bwd.
+
+Warning - Included file "fixform.BWD" not found in prj file, 
+	"fixform.BWD" needs to be added to prj file.
+Warning - Included file "fixstar.BWD" not found in prj file, 
+	"fixstar.BWD" needs to be added to prj file.
+Warning - Included file "fixstar..BWD" not found in prj file or DOS directory
+Warning - "local" bad number of formation coords
+WLD to BWD conversion was completed with warnings.

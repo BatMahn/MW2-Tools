@@ -1,0 +1,10 @@
+object a1=AA1BLADE 1,1,1 0,0,0 0,0,0 0 rotator world
+object a2=AA1LWING 2,2,2 0.5,0.25,0.125 10,20,30 3 hidden a1
+object a3=NOTAGEO 1,1,1 0,0,0 1,2,3 1 flame fixed
+object AA1RRTER 1,1,1 0,0,0 0,0,0 0 none world
+multiobject m1=AA1RWING 1.5,1,1 90,45,10 -5,-6,-7 2 expendable a2
+gamepiece a1 mw2mech
+gamepiece a2 mw2tank
+gamepiece a3 BWDTABLE
+gamepiece zz bogus
+gamepiece a1 null

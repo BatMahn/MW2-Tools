@@ -1,0 +1,18 @@
+pilot_begin
+ name "Bob Smith" chassis Atlas config ATL00STD wage 40000 gunnery 3 rubberband_range 4 sleep_range 5
+ target_range 6 pilot_skill 7 mech_affil 8 personality 9 voice_id 10
+dossier_begin
+He is a pilot.
+Yes.
+dossier_end
+pilot_end
+tech_begin
+ name Tina chassis X config Y wage 12 gunnery 1
+dossier_begin
+Tech one
+dossier_end
+dossier_begin
+Tech two
+dossier_end
+tech_end
+light_begin position 1 2 3 radius 400 light_end

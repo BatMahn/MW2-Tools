@@ -1,0 +1,6 @@
+include fixform
+include fixstar
+include fixstar.bwd
+formation local
+1 2 3
+end

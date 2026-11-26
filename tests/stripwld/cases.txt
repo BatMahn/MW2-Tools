@@ -1,0 +1,8 @@
+-t tmis mercs
+tmis mercs
+-z -t tmis mercs
+
+tmis
+tmis nothere
+-t TMIS MERCS
+-t nosuch mercs

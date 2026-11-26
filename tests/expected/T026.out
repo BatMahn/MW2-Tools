@@ -1,0 +1,10 @@
+Converting T026.wld to T026.bwd.
+
+Warning - Object filename "NOTAGEO" not found in Table: GEOTABLE
+Error - Gamething a1 declared outside of a Block clause
+Warning - Reference to undefined game thing object "zz".
+Warning - Reference to undefined gamething alt object "yy".
+Error - Block nesting is unbalanced.Error - Else block found before block declared
+
+File T026.bwd not generated because of fatal error in WLD file
+Deleting T026.bwd

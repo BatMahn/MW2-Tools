@@ -1,0 +1,9 @@
+Converting T016.wld to T016.bwd.
+
+Warning - Object filename "NOTAGEO" not found in Table: GEOTABLE
+Warning - parent object not defined for object "a4".
+Warning - Reference to undefined object collision "nosuch".
+Warning - Reference to undefined collision function "badfn".
+Warning - Reference to undefined collision function "bogus".
+
+WLD to BWD conversion was completed.

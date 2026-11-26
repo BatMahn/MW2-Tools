@@ -1,0 +1,4 @@
+bin/
+tests/out/
+*.o
+.DS_Store

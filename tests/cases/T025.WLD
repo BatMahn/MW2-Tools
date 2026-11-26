@@ -1,0 +1,14 @@
+object a1=AA1BLADE 1,1,1 0,0,0 0,0,0 0 rotator world
+object a2=AA1LWING 2,2,2 0.5,0.25,0.125 10,20,30 3 hidden a1
+object a3=NOTAGEO 1,1,1 0,0,0 1,2,3 1 flame fixed
+object AA1RRTER 1,1,1 0,0,0 0,0,0 0 none world
+multiobject m1=AA1RWING 1.5,1,1 90,45,10 -5,-6,-7 2 expendable a2
+block 1,2,3 4,5,6
+gamething a1 5 a2 ALL 1 "first" "second" chunky
+gamething a2 6 . . 0 "x" target
+elseblock
+gamething a3 7 a1 . 0
+gamething a1 8 . . 0
+elseblock
+gamething a2 9 . . 0
+endblock

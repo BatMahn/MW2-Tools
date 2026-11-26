@@ -1,0 +1,14 @@
+Converting T032.wld to T032.bwd.
+
+Warning - alliance name "VeryLongAllianceNameX" too long - truncating.
+Warning - alliance name "Nobody" not declared.
+Warning - Unknown disposition "nonsense"
+Warning - File "dem1st01" project symbol not found in Table: BWDTABLE
+Warning - File "Null" project symbol not found in Table: BWDTABLE
+Error - Unknown action "Bogus" in mission table
+Error - Unknown Type "Zz" in mission table
+Warning - File "nothing" project symbol not found in Table: BWDTABLE
+Error - Unknown priority "Bad" in mission table
+Error - Unknown criticality "Wrong" in mission table
+
+WLD to BWD conversion was completed.

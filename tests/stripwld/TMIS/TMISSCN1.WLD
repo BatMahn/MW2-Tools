@@ -1,0 +1,7 @@
+# scenario
+include tmisfrm1
+  INCLUDE FormatNS
+include en00star
+include tmisplt1.wld
+include   tmisarea1long
+planet 1 2 3 4 5 6

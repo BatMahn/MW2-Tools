@@ -1,0 +1,13 @@
+Converting T034.wld to T034.bwd.
+
+Warning - alliance name "VeryLongAllianceNameX" too long - truncating.
+Warning - alliance name "Nobody" not declared.
+Warning - Unknown disposition "nonsense"
+Warning - star name "nostar" not declared.
+Warning - File "Null" project symbol not found in Table: BWDTABLE
+Error - Unknown priority "" in mission table
+Error - Unknown criticality "" in mission table
+Warning - File "S" project symbol not found in Table: SNDTABLE
+Warning - File "F" project symbol not found in Table: SNDTABLE
+
+WLD to BWD conversion was completed.

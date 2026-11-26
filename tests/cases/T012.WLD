@@ -1,0 +1,4 @@
+frame_prj MON_01 opaque always
+frame_prj 17 glass int_3
+frame_prj zz badfill badflag
+frame_prj MON_02 xparent ext_7

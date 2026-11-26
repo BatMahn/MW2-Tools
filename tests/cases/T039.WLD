@@ -1,0 +1,7 @@
+   # comment only
+
+	
+PLANET 2.5 1 2 3 4 5
+Planet3 1 2 3 4 5 * star comment
+unknownthing 1 2
+light 1,2,3 4 # trailing

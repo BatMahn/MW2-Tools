@@ -1,0 +1,11 @@
+
+rem Stripwld.Exe  Version $Id: stripwld.c 1.15 1996/09/03 02:51:55 dkegel Exp $
+
+Usage: stripwld [-t] missiondir projdir > batchfile
+Reads main .wld file from missiondir, finds all the .wld files it includes,
+throws away ones that are not world-specific (e.g. en00star),
+then prints out a batch file to wasm them all
+and add the resulting .bwd files to the MW2.PRJ in the given directory.
+Option: -t    generate .mwm file instead of adding to project file.
+
+Error: Directory of .prj file to add to has not been specified.

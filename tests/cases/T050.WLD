@@ -1,0 +1,25 @@
+object a1=AA1BLADE 1,1,1 0,0,0 0,0,0 0 rotator world
+object a2=AA1LWING 2,2,2 0.5,0.25,0.125 10,20,30 3 hidden a1
+object a3=NOTAGEO 1,1,1 0,0,0 1,2,3 1 flame fixed
+object AA1RRTER 1,1,1 0,0,0 0,0,0 0 none world
+multiobject m1=AA1RWING 1.5,1,1 90,45,10 -5,-6,-7 2 expendable a2
+planet2 -1 10 65535 47891 0.5 88000
+position a2 -32768,65535,65535
+booyowthing a2 -1
+window 7,-32768,66656,0,-1,24562,6,0
+navpoint -32768,-47611,65535 447.712 -32768 -96106 -1 10663 65535 ALL "n4"
+shadedist 0
+planet 1e2 -10 -32768 -74556 40269 -69504
+ambient -1
+xplode a1 -32768 0
+planet2 65535 -32768 65535 65535 0.5 0
+block_xform 3.,-0.128373,1.839937 3.,-1,-410.800 -0.709785, 447.469, 1e2
+xplode a1 -3987 65535
+navobject -32768 a1 0 .
+camo 70688 38219
+3dbitmap_idlist -92867 -1
+window 65535,-1,-81613,-1,65535,-32768,6,0
+planet3 9983 65535 10 -1 0
+shadedist 65535
+affiliation -73034
+planet3 85733 -32768 -1 -32768 -4

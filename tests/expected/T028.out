@@ -1,0 +1,8 @@
+Converting T028.wld to T028.bwd.
+
+Warning - Included file "nosuchfl.BWD" not found in prj file or DOS directory
+Warning - Indirect include found without a pre-defined scenario table
+Warning - Included file "^.BWD" not found in prj file or DOS directory
+Warning - Included file "^.BWD" not found in prj file or DOS directory
+
+WLD to BWD conversion was completed with warnings.

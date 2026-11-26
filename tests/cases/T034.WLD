@@ -1,0 +1,15 @@
+alliance
+  FC
+  Draconis
+  VeryLongAllianceNameX
+end
+star
+ en00star FC mad1form Enemy
+ en01star Draconis f2 friendly
+ en02star Nobody f3 nonsense
+end
+mission nostar 1 gene003
+ 0 Begin Hidden Null (Initial)
+end
+mission en00star
+end

@@ -1,0 +1,21 @@
+campaign_begin
+ campaign 3 year 3057 month Mar
+ mission MISSIONONE skip SKIPME newsflic NF1 contractflic CF1
+ newsbmp NB1 starmap SM1 animflic AF1 successpay 1000 failpay -50 score 7 upkeep 12 targetpay 5 bonuspay 6 bountypay 8
+ mechlist_begin Atlas 1 2 Hunchback 3 4 mechlist_end
+ weaponlist_begin LRM20 1 2 PPC 3 4 weaponlist_end
+ ammolist_begin LRM20 1 2 3 ammolist_end
+ pilotlist_begin Bob Alice pilotlist_end
+ techlist_begin T1 T2 techlist_end
+ salvagemechs_begin Locust 1 2 3 salvagemechs_end
+ salvageweapons_begin MLas 1 2 3 SRM4_ammo 4 5 6 salvageweapons_end
+ equipment_begin engine 1 2 3 4 heatsink 5 doubleheatsink 6 case 1 masc 2 bogus equipment_end
+ failmissionlist_begin F1 F2 failmissionlist_end successmissionlist_begin S1 successmissionlist_end
+news_begin
+News line one
+News line two
+news_end
+contract_begin
+Contract text
+contract_end
+campaign_end

@@ -1,0 +1,10 @@
+include formatns
+include FORMATNS.BWD
+include nosuchfl
+include ^
+scenario_table
+BET2STAR
+foo.wld
+
+end
+include ^

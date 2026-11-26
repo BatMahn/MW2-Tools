@@ -1,0 +1,81 @@
+
+rem Stripwld.Exe  Version $Id: stripwld.c 1.15 1996/09/03 02:51:55 dkegel Exp $
+rem Input Mission Directory: tmis
+@echo off
+rem Check input .wld file 
+if exist tmis\tmis.wld goto wld_ok 
+  echo Error: can't open world file tmis\tmis.wld 
+  goto done 
+:wld_ok 
+ 
+rem Check output .prj file 
+if exist mercs\mw2.prj goto prj_ok 
+  echo Error: project file mercs\mw2.prj does not exist 
+  goto done 
+:prj_ok 
+del wasmerr.txt
+
+copy tmis\tmisarea.wld ___tmp.wld > nul
+wasm /p=mercs ___tmp.wld tmisarea.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmisarea.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmisarea.bwd echo Error while wasm'ing tmisarea.wld -- check wasmerr.txt
+if not exist tmisarea.bwd goto done
+adddata /y tmisarea.bwd mercs\mw2.prj BWD
+rem move tmisarea.bwd mercs 
+del  ___tmp.wld 
+
+copy tmis\tmisplt1.wld ___tmp.wld > nul
+wasm /p=mercs ___tmp.wld tmisplt1.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmisplt1.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmisplt1.bwd echo Error while wasm'ing tmisplt1.wld -- check wasmerr.txt
+if not exist tmisplt1.bwd goto done
+adddata /y tmisplt1.bwd mercs\mw2.prj BWD
+rem move tmisplt1.bwd mercs 
+del  ___tmp.wld 
+
+copy tmis\tmisfrm1.wld ___tmp.wld > nul
+wasm /p=mercs ___tmp.wld tmisfrm1.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmisfrm1.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmisfrm1.bwd echo Error while wasm'ing tmisfrm1.wld -- check wasmerr.txt
+if not exist tmisfrm1.bwd goto done
+adddata /y tmisfrm1.bwd mercs\mw2.prj BWD
+rem move tmisfrm1.bwd mercs 
+del  ___tmp.wld 
+
+copy tmis\tmisscn1.wld ___tmp.wld > nul
+wasm /p=mercs ___tmp.wld tmisscn1.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmisscn1.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmisscn1.bwd echo Error while wasm'ing tmisscn1.wld -- check wasmerr.txt
+if not exist tmisscn1.bwd goto done
+adddata /y tmisscn1.bwd mercs\mw2.prj BWD
+rem move tmisscn1.bwd mercs 
+del  ___tmp.wld 
+
+copy tmis\tmis.wld ___tmp.wld > nul
+wasm /p=mercs ___tmp.wld tmis.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmis.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmis.bwd echo Error while wasm'ing tmis.wld -- check wasmerr.txt
+if not exist tmis.bwd goto done
+adddata /y tmis.bwd mercs\mw2.prj BWD
+rem move tmis.bwd mercs 
+del  ___tmp.wld 
+
+echo y | symbolgn mercs\mw2.prj BWD bwdtable.h c 
+symtable bwdtable 
+adddata /y bwdtable.tbl mercs\mw2.prj TABL 
+echo ** 
+echo Don't forget to save bwdtable.h and bwdtable.tbl.
+rem copy bwdtable.tbl j:\fortknox\newproj\tabl 
+rem copy bwdtable.h j:\fortknox\newproj\tabl\raw 
+
+del tmisarea.bwd
+del tmisplt1.bwd
+del tmisfrm1.bwd
+del tmisscn1.bwd
+del tmis.bwd
+:done

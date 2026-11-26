@@ -1,0 +1,4 @@
+palette_grp day BROW0FDA BROW0FDU BROW0FNI 12
+palette_grp night 1 2 3 4
+palette_grp bogus XX YY ZZ WW
+palette_misc ALLWHT BLACK 99 nope

@@ -1,0 +1,106 @@
+
+rem Stripwld.Exe  Version $Id: stripwld.c 1.15 1996/09/03 02:51:55 dkegel Exp $
+rem Input Mission Directory: TMIS
+del tmis.mwm
+tar -cf tmis.mwm
+if not exist tmis.mwm goto done
+@echo off
+rem Check input .wld file 
+if exist TMIS\TMIS.wld goto wld_ok 
+  echo Error: can't open world file TMIS\TMIS.wld 
+  goto done 
+:wld_ok 
+ 
+rem Check output .prj file 
+if exist MERCS\mw2.prj goto prj_ok 
+  echo Error: project file MERCS\mw2.prj does not exist 
+  goto done 
+:prj_ok 
+del wasmerr.txt
+
+if not exist TMIS\tmisname.txt echo error: tmisname.txt does not exist
+if not exist TMIS\tmisname.txt goto done
+copy TMIS\tmisname.txt /y
+tar -rf tmis.mwm tmisname.txt
+del tmisname.txt
+if not exist TMIS\tmisbrf0.txt echo error: tmisbrf0.txt does not exist
+if not exist TMIS\tmisbrf0.txt goto done
+copy TMIS\tmisbrf0.txt . /y
+tar -rf tmis.mwm tmisbrf0.txt
+del tmisbrf0.txt
+if exist TMIS\tmisbrf1.txt copy TMIS\tmisbrf1.txt . /y
+if exist tmisbrf1.txt tar -rf tmis.mwm tmisbrf1.txt
+if exist tmisbrf1.txt del tmisbrf1.txt
+if exist TMIS\tmisbrf2.txt copy TMIS\tmisbrf2.txt . /y
+if exist tmisbrf2.txt tar -rf tmis.mwm tmisbrf2.txt
+if exist tmisbrf2.txt del tmisbrf2.txt
+if not exist TMIS\tmislim0.txt echo error: tmislim0.txt does not exist
+if not exist TMIS\tmislim0.txt goto done
+copy TMIS\tmislim0.txt . /y
+tar -rf tmis.mwm tmislim0.txt
+del tmislim0.txt
+if not exist TMIS\tmislim1.txt echo error: tmislim1.txt does not exist
+if not exist TMIS\tmislim1.txt goto done
+copy TMIS\tmislim1.txt . /y
+tar -rf tmis.mwm tmislim1.txt
+del tmislim1.txt
+if exist TMIS\tmislim2.txt copy TMIS\tmislim2.txt . /y
+if exist tmislim2.txt tar -rf tmis.mwm tmislim2.txt
+if exist tmislim2.txt del tmislim2.txt
+copy TMIS\tmisarea.wld ___tmp.wld > nul
+wasm /p=MERCS ___tmp.wld tmisarea.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmisarea.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmisarea.bwd echo Error while wasm'ing tmisarea.wld -- check wasmerr.txt
+if not exist tmisarea.bwd goto done
+tar -rf tmis.mwm tmisarea.bwd
+rem move tmisarea.bwd MERCS 
+del  ___tmp.wld 
+
+copy TMIS\tmisplt1.wld ___tmp.wld > nul
+wasm /p=MERCS ___tmp.wld tmisplt1.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmisplt1.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmisplt1.bwd echo Error while wasm'ing tmisplt1.wld -- check wasmerr.txt
+if not exist tmisplt1.bwd goto done
+tar -rf tmis.mwm tmisplt1.bwd
+rem move tmisplt1.bwd MERCS 
+del  ___tmp.wld 
+
+copy TMIS\tmisfrm1.wld ___tmp.wld > nul
+wasm /p=MERCS ___tmp.wld tmisfrm1.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmisfrm1.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmisfrm1.bwd echo Error while wasm'ing tmisfrm1.wld -- check wasmerr.txt
+if not exist tmisfrm1.bwd goto done
+tar -rf tmis.mwm tmisfrm1.bwd
+rem move tmisfrm1.bwd MERCS 
+del  ___tmp.wld 
+
+copy TMIS\tmisscn1.wld ___tmp.wld > nul
+wasm /p=MERCS ___tmp.wld tmisscn1.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing tmisscn1.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist tmisscn1.bwd echo Error while wasm'ing tmisscn1.wld -- check wasmerr.txt
+if not exist tmisscn1.bwd goto done
+tar -rf tmis.mwm tmisscn1.bwd
+rem move tmisscn1.bwd MERCS 
+del  ___tmp.wld 
+
+copy TMIS\TMIS.wld ___tmp.wld > nul
+wasm /p=MERCS ___tmp.wld TMIS.bwd >> wasmerr.txt 
+if errorlevel 1 echo Error while wasm'ing TMIS.wld -- check wasmerr.txt
+if errorlevel 1 goto done
+if not exist TMIS.bwd echo Error while wasm'ing TMIS.wld -- check wasmerr.txt
+if not exist TMIS.bwd goto done
+tar -rf tmis.mwm TMIS.bwd
+rem move TMIS.bwd MERCS 
+del  ___tmp.wld 
+
+del tmisarea.bwd
+del tmisplt1.bwd
+del tmisfrm1.bwd
+del tmisscn1.bwd
+del TMIS.bwd
+echo tmis.mwm created
+:done

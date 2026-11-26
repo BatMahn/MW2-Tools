@@ -1,0 +1,3 @@
+
+rem Stripwld.Exe  Version $Id: stripwld.c 1.15 1996/09/03 02:51:55 dkegel Exp $
+Error: can't open project file nothere\mw2.prj.

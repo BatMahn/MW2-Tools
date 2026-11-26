@@ -1,0 +1,8 @@
+polyoffset 1,2,3
+polyoffset -5
+horizon_map 10,20
+horizon_map
+ground_map 1,2, A9BLAH01
+sky_map 3,4, 77
+ground_map 5,6,
+sky_map 1,1, nosuch

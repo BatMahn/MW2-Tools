@@ -1,0 +1,4 @@
+pilot_begin
+ name WayTooLongPilotNameThatExceedsTheLimitOfThirtyTwo
+pilot_end
+light_begin bogus 1 light_end

@@ -1,0 +1,9 @@
+weather_begin
+ type snow random_percentage 50 random_min 1 2 3 random_max 4 5 6 parsec 7 velocity 8 9 10
+ color 1 color 2 colorscale 10 5
+ patch_begin 2 type rain placement viewer position 1 2 3 color 4 colorscale 3 1
+  death distance lifetime 5 distance 2.5 colordef volume distancetype z volume_max 1 2 3 volume_min 4 5 6 shape line
+  random_percentage 9 random_min 1 1 1 random_max 2 2 2 parsec 3 velocity 4 4 4
+ patch_end
+ patch_begin 8 patch_end
+weather_end

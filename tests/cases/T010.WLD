@@ -1,0 +1,5 @@
+hidden_text "Hello world text that is long"
+hidden_text noquote
+hidden_text "short"
+supscreen SOMESCREENNAMEISLONG
+supscreen x

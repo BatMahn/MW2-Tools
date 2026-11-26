@@ -1,0 +1,4 @@
+
+rem Stripwld.Exe  Version $Id: stripwld.c 1.15 1996/09/03 02:51:55 dkegel Exp $
+rem Input Mission Directory: nosuch
+Error: Couldn't open input file "nosuch\nosuch.wld"

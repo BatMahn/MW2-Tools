@@ -1,0 +1,25 @@
+object a1=AA1BLADE 1,1,1 0,0,0 0,0,0 0 rotator world
+object a2=AA1LWING 2,2,2 0.5,0.25,0.125 10,20,30 3 hidden a1
+object a3=NOTAGEO 1,1,1 0,0,0 1,2,3 1 flame fixed
+object AA1RRTER 1,1,1 0,0,0 0,0,0 0 none world
+multiobject m1=AA1RWING 1.5,1,1 90,45,10 -5,-6,-7 2 expendable a2
+object o946=AA1BLADE 0.5,0,425.482 3.,-355.464,0 -1,0,0 -32768 none world
+ambient -32768
+light 0,0,-32768 10
+affiliation 65535
+terrain -32768 -1 -0.673307 -1 0
+start -32768,-32768,-98993 -1,1e2,1 1
+affiliation -32768
+3dbitmap_enable -32768 -32768
+affiliation 45001
+light -32768,-1,-94620 0
+booyowthing a2 0
+rotate a1 0.316071,0.183625,1e2
+sdesc -2 0 -32768 1 w51
+rotate a1 -1.022103,191.242,1e2
+camo -32768 0
+planet3 0 65535 -1 65535 10925
+rotate a1 -1.119921,345.261,1e2
+ambient 0
+planet3 65535 65535 -1 -9 65535
+affiliation -32768

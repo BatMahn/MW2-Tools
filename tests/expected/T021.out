@@ -1,0 +1,8 @@
+Converting T021.wld to T021.bwd.
+
+Warning - Object filename "NOTAGEO" not found in Table: GEOTABLE
+Warning - Reference to undefined Nav object "zz".
+Error - Unknown applicable action "BOGUS" found in navobject entry.
+
+File T021.bwd not generated because of fatal error in WLD file
+Deleting T021.bwd

@@ -1,0 +1,22 @@
+alliance
+  FC
+  Draconis
+  VeryLongAllianceNameX
+end
+star
+ en00star FC mad1form Enemy
+ en01star Draconis f2 friendly
+ en02star Nobody f3 nonsense
+end
+mission en01star 30 none
+  0 Begin Hidden Null (table) -1 None Mandatory None ""
+  table and
+    C 1
+    F en00star 2
+    S 3
+    I
+    X
+  endtable
+  1 Wait Visible Null (table) 1 Primary Mandatory None "t"
+  5 End Visible Null (Initial) 1 Primary Mandatory None "t"
+end

@@ -1,0 +1,96 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x64
+          - os: macos-latest
+            name: macos-universal
+          - os: windows-latest
+            name: windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          make
+          strip bin/wasm bin/stripwld
+          mkdir -p dist && cp bin/wasm bin/stripwld README.md dist/
+
+      - name: Build (macOS universal)
+        if: runner.os == 'macOS'
+        run: |
+          make CC="cc -arch arm64 -arch x86_64 -mmacosx-version-min=11.0"
+          lipo -info bin/wasm bin/stripwld
+          mkdir -p dist && cp bin/wasm bin/stripwld README.md dist/
+
+      - name: Set up MSYS2 (Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: make mingw-w64-x86_64-gcc zip
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          make windows MINGW=gcc
+          strip bin/win64/wasm.exe bin/win64/stripwld.exe
+          mkdir -p dist && cp bin/win64/wasm.exe bin/win64/stripwld.exe README.md dist/
+
+      - name: Smoke test
+        shell: bash
+        run: |
+          cd dist
+          ./wasm /v || true
+          ./stripwld || true
+
+      - name: Package
+        shell: bash
+        run: |
+          ver="${GITHUB_REF_NAME//\//-}"
+          pkg="MW2-Tools-${ver}-${{ matrix.name }}"
+          mv dist "$pkg"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a "$pkg.zip" "$pkg" >/dev/null
+          else
+            zip -qr "$pkg.zip" "$pkg"
+          fi
+          echo "PKG=$pkg.zip" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ env.PKG }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: MW2-Tools ${{ github.ref_name }}
+          generate_release_notes: true
+          files: artifacts/*.zip

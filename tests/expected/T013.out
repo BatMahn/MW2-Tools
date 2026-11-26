@@ -1,0 +1,7 @@
+Converting T013.wld to T013.bwd.
+
+Warning - unknown entry encountered - "horizon_map"
+Warning - ground_map entry missing CEL file field
+Warning - CEL "nosuch" project symbol not found in Table: MAPTABLE
+
+WLD to BWD conversion was completed.

@@ -1,0 +1,13 @@
+Converting T033.wld to T033.bwd.
+
+Warning - alliance name "VeryLongAllianceNameX" too long - truncating.
+Warning - alliance name "Nobody" not declared.
+Warning - Unknown disposition "nonsense"
+Warning - File "Null" project symbol not found in Table: BWDTABLE
+Warning - invalid activation action "X".
+Warning - File "Null" project symbol not found in Table: BWDTABLE
+Warning - missing activation table for objective 1, star "en01star"
+Warning - Invalid mission table sequence "5" number for "en01star"
+Warning - File "Null" project symbol not found in Table: BWDTABLE
+
+WLD to BWD conversion was completed.

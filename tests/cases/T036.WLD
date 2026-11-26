@@ -1,0 +1,11 @@
+orders_begin
+line one of orders
+   second line
+orders_end
+affiliation 5
+planet_desc_begin 7
+Some planet text
+more
+planet_desc_end
+sdesc 1 2 3 2 alpha beta
+sdesc 4 5 6 0

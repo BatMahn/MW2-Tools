@@ -1,0 +1,7 @@
+Converting T022.wld to T022.bwd.
+
+Warning - Object filename "NOTAGEO" not found in Table: GEOTABLE
+Warning - Reference to undefined task name "bogus".
+Warning - Syntax error (missing ;) in task declaration "path".
+
+WLD to BWD conversion was completed with warnings.
