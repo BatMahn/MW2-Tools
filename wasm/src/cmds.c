@@ -539,16 +539,16 @@ void cmd_position(char *line)
     chunk_end(0x18);
 }
 
-/* 147d8: navpoint x,y,z radius d d d d d actions "text"
+/* 147d8: navpoint x,y,z angle enable flags key group radius actions "text"
    (the quoted text is copied into a 24 byte buffer that sits directly in
-   front of the radius in the original stack frame; a longer text overwrites
-   the radius - reproduced with a byte frame) */
+   front of the angle in the original stack frame; a longer text overwrites
+   the angle - reproduced with a byte frame) */
 void cmd_navpoint(char *line)
 {
     uint8_t fr[0x120];
     uint8_t *ebp = fr + 0x10;            /* offsets used: -0x6 .. +0x7e */
     char *lp = line;
-    double rad;
+    double angle;
     uint8_t *c;
 #define NP(o) (ebp + 0x10 + (o))
     memset(fr, 0, sizeof fr);
@@ -556,13 +556,13 @@ void cmd_navpoint(char *line)
     wsscanf(line, "%*s %ld,%ld,%ld %lf %d %d %d %d %d %63s",
             NP(0x6e), NP(0x5a), NP(0x72), NP(0x52), NP(0x5e), NP(0x62), NP(0x66), NP(0x76), NP(0x6a), NP(-0x6));
     get_quoted(&lp, (char *)NP(0x3a), "\"\"");
-    memcpy(&rad, NP(0x52), 8);
-    rad = (double)w_chop(rad * 65536.0);
+    memcpy(&angle, NP(0x52), 8);
+    angle = (double)w_chop(angle * 65536.0);
     c = chunk_begin(0x347f0, 0x50);                         /* NAVP */
     HW32(c + 0x08, H32(NP(0x6e)));
     HW32(c + 0x0c, H32(NP(0x5a)));
     HW32(c + 0x10, H32(NP(0x72)));
-    HW32(c + 0x14, (uint32_t)w_chop(rad));
+    HW32(c + 0x14, (uint32_t)w_chop(angle));
     HW16(c + 0x18, H32(NP(0x5e)));
     HW16(c + 0x1a, H32(NP(0x62)));
     HW16(c + 0x1c, H32(NP(0x66)));

@@ -30,15 +30,15 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           make
-          strip bin/wasm bin/stripwld
-          mkdir -p dist && cp bin/wasm bin/stripwld README.md dist/
+          strip bin/wasm bin/stripwld bin/bwd2wld
+          mkdir -p dist/docs && cp bin/wasm bin/stripwld bin/bwd2wld README.md dist/ && cp docs/*.md dist/docs/
 
       - name: Build (macOS universal)
         if: runner.os == 'macOS'
         run: |
           make CC="cc -arch arm64 -arch x86_64 -mmacosx-version-min=11.0"
-          lipo -info bin/wasm bin/stripwld
-          mkdir -p dist && cp bin/wasm bin/stripwld README.md dist/
+          lipo -info bin/wasm bin/stripwld bin/bwd2wld
+          mkdir -p dist/docs && cp bin/wasm bin/stripwld bin/bwd2wld README.md dist/ && cp docs/*.md dist/docs/
 
       - name: Set up MSYS2 (Windows)
         if: runner.os == 'Windows'
@@ -52,8 +52,8 @@ jobs:
         shell: msys2 {0}
         run: |
           make windows MINGW=gcc
-          strip bin/win64/wasm.exe bin/win64/stripwld.exe
-          mkdir -p dist && cp bin/win64/wasm.exe bin/win64/stripwld.exe README.md dist/
+          strip bin/win64/wasm.exe bin/win64/stripwld.exe bin/win64/bwd2wld.exe
+          mkdir -p dist/docs && cp bin/win64/wasm.exe bin/win64/stripwld.exe bin/win64/bwd2wld.exe README.md dist/ && cp docs/*.md dist/docs/
 
       - name: Smoke test
         shell: bash
@@ -61,6 +61,7 @@ jobs:
           cd dist
           ./wasm /v || true
           ./stripwld || true
+          ./bwd2wld -h
 
       - name: Package
         shell: bash

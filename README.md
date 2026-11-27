@@ -1,4 +1,4 @@
-# MechWarrior 2: Mercenaries – native WASM and STRIPWLD
+# MechWarrior 2: Mercenaries – native WASM, STRIPWLD and BWD decompiler
 
 Native rewrites of the two DOS mission-building tools from the
 `\TOOLS` folder of the *MechWarrior 2: Mercenaries* CD:
@@ -7,11 +7,13 @@ Native rewrites of the two DOS mission-building tools from the
 |---|---|---|
 | `wasm` | `WASM.EXE` (World Assembler, "Mercenaries Edition", rev 1.22) | Compiles a text world file (`.WLD`) into a binary world file (`.BWD`). |
 | `stripwld` | `STRIPWLD.EXE` (stripwld.c 1.15, 1996) | Follows a mission's `include` lines and writes the batch file that runs WASM on each world file and packs the results into a `.mwm` (or adds them to `MW2.PRJ`). |
+| `bwd2wld` | – (new) | The reverse of WASM: turns `.BWD` files, whole `.MWM` missions or every BWD in `MW2.PRJ` back into `.WLD` text that WASM assembles to the same bytes. |
 
 The originals are 32-bit DOS protected-mode programs (Watcom C with the
 CauseWay and DOS/4GW extenders). They can't be turned into 64-bit programs
 mechanically, so both tools were decompiled and rewritten in portable C99.
-They build on macOS, Linux and 64-bit Windows.
+They build on macOS, Linux and 64-bit Windows. `bwd2wld` is built on the
+same code.
 
 ## Status
 
@@ -26,6 +28,12 @@ They build on macOS, Linux and 64-bit Windows.
   CR/LF line endings).
 * The Mercenaries campaign blocks (`campaign_begin`, `pilot_begin`,
   `tech_begin`, `light_begin`, `weather_begin`) are implemented and tested.
+* **`bwd2wld` round-trips everything on the CD.** All 2,560 BWDs in
+  `MW2.PRJ`, the 361 BWDs in the multiplayer `.MWM` files, the RMG templates
+  and the test worlds decompile to WLD that reassembles to the identical
+  file. The only exception is 41 files where `MW2.PRJ` changed after they
+  were built: a resource that was missing then is in it now, so WASM
+  writes its current number.
 
 ### Differences from the original
 
@@ -39,11 +47,20 @@ They build on macOS, Linux and 64-bit Windows.
   an alliance or star list isn't closed with `end`. The port stops instead.
 * **File names are case-insensitive** on every OS, as they were on DOS.
   `/p=` also accepts a trailing `/` or `\`.
-
+* **`set_collision -1`** is accepted. It sets the start-up value again,
+  which the retail BWDs use but the DOS WASM can't produce after the first
+  `set_collision`. The DOS WASM ignores the line with a warning.
 
 ## Documentation
 
-* [docs/MISSIONS.md](docs/MISSIONS.md): how missions ("levels") are put together: mission codes, the planet file, time of day and palette codes, the career's contract chain, random missions and `.MWM` multiplayer missions.
+* [docs/WLD-COMMANDS.md](docs/WLD-COMMANDS.md): every WLD command WASM
+  understands, with its arguments and the BWD chunk it writes, plus every
+  word in its name tables. Commands missing from Activision's guide are
+  marked.
+* [docs/MISSIONS.md](docs/MISSIONS.md): how missions ("levels") fit
+  together: mission codes, the planet file, time of day and palette codes,
+  the career's contract chain, random missions and `.MWM` multiplayer
+  missions.
 * [docs/BWD-FORMAT.md](docs/BWD-FORMAT.md): the binary BWD chunk layout.
 
 ## Usage
@@ -75,6 +92,26 @@ stripwld -x dem1 /path/to/Mercs/MERCS
 cp dem1.mwm /path/to/Mercs/MERCS/MISSIONS/
 ```
 
+### bwd2wld
+
+```
+bwd2wld [/p=projdir] input.bwd [output.wld | -]     one file
+bwd2wld [/p=projdir] mission.mwm [outdir]           a whole mission archive
+bwd2wld [/p=projdir] /all [outdir]                  every BWD in MW2.PRJ
+```
+
+For example, to get every Mercenaries mission as WLD source, and one
+multiplayer mission as an editable folder:
+
+```
+bwd2wld /p=/path/to/Mercs/MERCS /all mercs-wld
+bwd2wld /p=/path/to/Mercs/MERCS /path/to/Mercs/MERCS/MISSIONS/FRE3.MWM fre3
+```
+
+BWD files don't keep names, so objects come out as `o<n>_`, stars as
+`st<n>` and alliances as `al<n>`. Lines starting with `#!` mark anything
+that wouldn't reassemble exactly (see the end of `docs/WLD-COMMANDS.md`).
+
 Without `-t`/`-x`, STRIPWLD's batch file calls Activision's internal tools
 (`adddata`, `symbolgn`, `symtable`) to add the world files to `MW2.PRJ`.
 Those tools were never released, so only the `.mwm` route can actually be
@@ -85,28 +122,34 @@ used.
 macOS / Linux:
 
 ```
-make            # -> bin/wasm, bin/stripwld
-Prebuilt Windows (x64), macOS (universal) and Linux (x64) binaries are attached to each
-[GitHub release](https://github.com/BatMahn/MW2-Tools/releases), built by
-`.github/workflows/build.yml`.
-make test       # needs MW2PROJ=/path/to/dir/with/MW2.PRJ (see below)
+make            # -> bin/wasm, bin/stripwld, bin/bwd2wld
+make test PRJDIR=/path/to/Mercs/MERCS
 ```
 
+Prebuilt Windows (x64), macOS (universal) and Linux (x64) binaries are
+attached to each [GitHub release](https://github.com/BatMahn/MW2-Tools/releases),
+built by `.github/workflows/build.yml`.
+
 Windows (MinGW-w64 from Linux/macOS): `make windows` builds
-`bin/win64/wasm.exe` and `bin/win64/stripwld.exe`. To build with Visual
+`bin/win64/wasm.exe`, `bin/win64/stripwld.exe` and `bin/win64/bwd2wld.exe`. To build with Visual
 Studio, run these from a Developer Command Prompt:
 
 ```
 cl /O2 /Fe:wasm.exe wasm\src\*.c
 cl /O2 /Fe:stripwld.exe stripwld\src\stripwld.c
+cl /O2 /Fe:bwd2wld.exe bwd2wld\src\bwd2wld.c wasm\src\core.c wasm\src\prj.c wasm\src\crt.c wasm\src\scan.c wasm\src\mem.c wasm\src\dseg.c
 ```
 
 ## Tests
 
 ```
-cd tests
-./run_tests.sh ../bin/wasm ../bin/stripwld /path/to/Mercs/MERCS
+make test PRJDIR=/path/to/Mercs/MERCS
+make roundtrip PRJDIR=/path/to/Mercs/MERCS MWM="/path/to/Mercs/MERCS/MISSIONS/*.MWM"
 ```
+
+`make roundtrip` decompiles every BWD in `MW2.PRJ`, the given `.MWM` files
+and the test worlds, reassembles them and compares the results byte for
+byte (`tests/tools/roundtrip.py`, needs Python 3).
 
 `tests/cases` holds the test worlds. `tests/expected` holds what the
 original `WASM.EXE` / `STRIPWLD.EXE` produced for them, recorded under
@@ -132,6 +175,8 @@ wasm/src/crt.c       Watcom C runtime look-alikes (text mode, ctype, ...)
 wasm/src/mem.c       32-bit address space model (see below)
 wasm/src/dseg.c      the original initialised data segment
 stripwld/src/stripwld.c
+bwd2wld/src/bwd2wld.c the decompiler (links the WASM modules for tables and sscanf)
+docs/WLD-COMMANDS.md every command and name table
 docs/BWD-FORMAT.md   chunk reference worked out during the decompilation
 docs/MISSIONS.md     how missions, planets, palettes and campaigns fit together
 ```

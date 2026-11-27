@@ -45,7 +45,7 @@ of the referenced animation resources.
 | TSK | 0x0e+ | `task` | +08 s16 task type, +0a s32, +0e "objidx;params" |
 | POS / ROT | 0x18 | `position`, `rotate` | s16 obj, then 3 longs (ROT in 16.16) |
 | OBJL / BTHG / XPLO / LITO / SCRG / THNG / EYEO | 0x0c–0x10 | `objloc`, `booyowthing`, `xplode`, `lightobj`, `scrounge`, `thing`, `eyeobj` | s16 object index (+ small params) |
-| NAVP | 0x50 | `navpoint` | x,y,z, radius 16.16, 5 × s16, s16 actions, text (21) |
+| NAVP | 0x50 | `navpoint` | x,y,z, angle 16.16, s16 enable, flags, key, group, radius, s16 actions, text (21) |
 | NAVO | 0x10 | `navobject` | |
 | GP | 0x0c | `gamepiece` | s16 obj, s16 class (mw2mech=1 …) |
 | GPS | 0x64 | `gp_spec` | s16 MEK id, s16 chassis id, u8 star, u8 leader, u8 controller, 8 × s16, s16 actions, flags, chassis name (+24), MEK name (+2d), call sign (+36), text (+4c) |

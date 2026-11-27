@@ -362,7 +362,12 @@ uint32_t parse_file(WFILE *in)
             *LB(-0x17e) = 0;
             wsscanf(p, "%*s %31s", L(-0x17e));
             v = lookup(T_COLLISION, LS(-0x17e));
-            if (v == -1) {
+            if (v == -1 && w_strnicmp(LS(-0x17e), "-1", 3) == 0) {
+                /* native port extension: "set_collision -1" restores the
+                   start-up value (-1), which the shipped data uses but the
+                   DOS WASM can only produce before the first set_collision */
+                W32(G_COLLISION, 0xffffffffu);
+            } else if (v == -1) {
                 if (warn_on(1))
                     W_PRINTF("Warning - Reference to undefined collision function \"%s\".\n", LS(-0x17e));
             } else {
