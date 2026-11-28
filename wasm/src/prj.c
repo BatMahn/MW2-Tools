@@ -166,10 +166,248 @@ uint32_t prj_load(const char *type4, int id)
     return va;
 }
 
+/* ------------------------------------------------------------------ *
+ * Symbol table numbers.                                               *
+ *                                                                     *
+ * The Mercenaries WASM has the table numbers built in (BWD = 1, GEO = 2, *
+ * ...).  Other MW2-engine projects (the original MechWarrior 2 PRJ)    *
+ * number their tables differently.  Not part of the original program:  *
+ * the port works the numbering out from the project itself - BWD files *
+ * name the files they reference next to their resource numbers, and   *
+ * the table that agrees with those pairs is the right one.  For the    *
+ * Mercenaries MW2.PRJ the result is the built-in numbering.            *
+ * ------------------------------------------------------------------ */
+
+#define NKIND 16
+static int  g_tabmap[NKIND];
+static int  g_tabmap_state;           /* 0 = not yet, 1 = busy, 2 = done */
+static char g_tabmap_note[256];
+
+typedef struct { uint32_t h; int16_t id; int16_t table; } SymEnt;
+static SymEnt *g_sym;
+static uint32_t g_symcap;
+
+static uint32_t name_hash(const char *s, int table)
+{
+    uint32_t h = 2166136261u ^ (uint32_t)table;
+    for (; *s; s++) {
+        int c = (unsigned char)*s;
+        if (c >= 'a' && c <= 'z') c -= 32;
+        h = (h ^ (uint32_t)c) * 16777619u;
+    }
+    return h ? h : 1;
+}
+
+/* raw read of a resource, not cached (malloc'ed, caller frees) */
+static uint8_t *raw_load(int t, int id, uint32_t *len)
+{
+    uint32_t off, size;
+    uint8_t *b;
+    if (!entry(t, id, &off, &size) || size <= g_types[t].hdr)
+        return NULL;
+    size -= g_types[t].hdr;
+    b = (uint8_t *)malloc(size + 16);
+    if (!b)
+        return NULL;
+    if (fseek(g_prj, (long)(off + g_types[t].hdr), SEEK_SET) || fread(b, 1, size, g_prj) != size) {
+        free(b);
+        return NULL;
+    }
+    *len = size;
+    return b;
+}
+
+static int ntabl;
+
+/* first id of <name> in TABL <table> (hash look-up), -1 if none */
+static int sym_find(int table, const char *name)
+{
+    uint32_t h = name_hash(name, table), i;
+    if (!g_sym)
+        return -1;
+    for (i = h & (g_symcap - 1); g_sym[i].h; i = (i + 1) & (g_symcap - 1))
+        if (g_sym[i].h == h && g_sym[i].table == table)
+            return g_sym[i].id;
+    return -1;
+}
+
+static void build_hash(void)
+{
+    int t = find_type("TABL"), k, i, j;
+    uint32_t total = 0;
+    if (t < 0)
+        return;
+    ntabl = (int)((g_types[t].tbl_size - 0x16) / 8);
+    if (ntabl > 64) ntabl = 64;
+    for (k = 0; k < ntabl; k++) {
+        uint32_t len;
+        uint8_t *b = raw_load(t, k, &len);
+        if (b && len >= 12 && !memcmp(b, "TABL", 4))
+            total += (uint32_t)(int16_t)H16(b + 8) > 0 ? H16(b + 8) : 0;
+        free(b);
+    }
+    for (g_symcap = 1024; g_symcap < total * 2 + 16; g_symcap <<= 1)
+        ;
+    g_sym = (SymEnt *)calloc(g_symcap, sizeof *g_sym);
+    if (!g_sym)
+        return;
+    for (k = 0; k < ntabl; k++) {
+        uint32_t len;
+        uint8_t *b = raw_load(t, k, &len);
+        int count;
+        if (!b || len < 12 || memcmp(b, "TABL", 4)) {
+            free(b);
+            continue;
+        }
+        count = (int16_t)H16(b + 8);
+        for (i = 0; i < count && 12 + (uint32_t)i * 12 + 12 <= len; i++) {
+            char nm[12];
+            uint32_t h, x;
+            for (j = 0; j < 10; j++)
+                nm[j] = (char)(-(int8_t)b[12 + i * 12 + j]);
+            nm[10] = 0;
+            h = name_hash(nm, k);
+            for (x = h & (g_symcap - 1); g_sym[x].h; x = (x + 1) & (g_symcap - 1))
+                if (g_sym[x].h == h && g_sym[x].table == k)
+                    break;
+            if (!g_sym[x].h) {           /* keep the first entry of a name */
+                g_sym[x].h = h;
+                g_sym[x].table = (int16_t)k;
+                g_sym[x].id = (int16_t)H16(b + 12 + i * 12 + 10);
+            }
+        }
+        free(b);
+    }
+}
+
+static int g_ev[NKIND][64], g_evn[NKIND];
+
+static void evidence(int kind, const uint8_t *idp, const uint8_t *name, int maxlen)
+{
+    char nm[16];
+    int id = (int16_t)H16(idp), i, k;
+    if (id < 0)
+        return;
+    for (i = 0; i < maxlen && i < 15 && name[i]; i++)
+        nm[i] = (char)name[i];
+    nm[i] = 0;
+    if (!nm[0] || nm[0] == '^' || g_evn[kind] >= 400)    /* plenty */
+        return;
+    g_evn[kind]++;
+    for (k = 0; k < ntabl; k++)
+        if (sym_find(k, nm) == id)
+            g_ev[kind][k]++;
+}
+
+static void detect_tables(void)
+{
+    static const char *kname[NKIND] = { "", "BWD", "GEO", "ANIM", "PAL", "CPT", "HUD", "MGD",
+                                        "MEK", "MAP", "SND", "LUM", "SHP", "PIC", "XYC", "MUS" };
+    int t = find_type("BWD"), k, n, id, used[64], moved[NKIND];
+    char *np = g_tabmap_note;
+    for (k = 0; k < NKIND; k++)
+        g_tabmap[k] = k;
+    if (t < 0)
+        return;
+    build_hash();
+    if (!g_sym)
+        return;
+    n = (int)((g_types[t].tbl_size - 0x16) / 8);
+    for (id = 0; id < n; id++) {
+        uint32_t len, p;
+        uint8_t *b = raw_load(t, id, &len);
+        if (!b)
+            continue;
+        if (len >= 12 && !memcmp(b, "BWD", 4)) {
+            for (p = 12; p + 8 <= len; ) {
+                uint32_t sz = H32(b + p + 4);
+                const uint8_t *c = b + p;
+                if (sz < 8 || p + sz > len)
+                    break;
+                if (!memcmp(c, "INCL", 4) || !memcmp(c, "PITF", 4) || !memcmp(c, "VPTF", 4))
+                    evidence(1, c + 8, c + 10, (int)sz - 10);
+                else if (!memcmp(c, "ANIM", 4)) evidence(3, c + 8, c + 10, (int)sz - 10);
+                else if (!memcmp(c, "CPTF", 4)) evidence(5, c + 8, c + 10, (int)sz - 10);
+                else if (!memcmp(c, "HUDF", 4)) evidence(6, c + 8, c + 10, (int)sz - 10);
+                else if (!memcmp(c, "MGDF", 4)) evidence(7, c + 8, c + 10, (int)sz - 10);
+                else if (!memcmp(c, "BMPJ", 4) && sz > 12) evidence(9, c + 8, c + 10, (int)sz - 10);
+                else if (!memcmp(c, "ASND", 4)) evidence(10, c + 8, c + 10, 9);
+                else if (!memcmp(c, "LTBL", 4)) evidence(11, c + 8, c + 10, 9);
+                else if (!memcmp(c, "MUSI", 4)) evidence(15, c + 8, c + 10, 9);
+                else if (!memcmp(c, "GPS", 4) && sz >= 0x40) {
+                    evidence(1, c + 10, c + 0x24, 9);
+                    evidence(8, c + 8, c + 0x2d, 9);
+                }
+                p += sz;
+            }
+        }
+        free(b);
+    }
+    /* move a kind only on clear evidence */
+    memset(moved, 0, sizeof moved);
+    for (k = 1; k < NKIND; k++) {
+        int best = -1, bt;
+        if (g_evn[k] < 3)
+            continue;
+        for (bt = 0; bt < ntabl; bt++)
+            if (best < 0 || g_ev[k][bt] > g_ev[k][best])
+                best = bt;
+        if (best >= 0 && best != k && g_ev[k][best] * 10 >= g_evn[k] * 8 &&
+            (k >= ntabl || g_ev[k][k] * 2 < g_evn[k])) {
+            g_tabmap[k] = best;
+            moved[k] = 1;
+        }
+    }
+    /* kinds without evidence whose table was taken get a table left free
+       by a kind that moved */
+    memset(used, 0, sizeof used);
+    for (k = 1; k < NKIND; k++)
+        if (g_tabmap[k] < 64)
+            used[g_tabmap[k]]++;
+    for (k = 1; k < NKIND; k++) {
+        int j;
+        if (moved[k] || g_tabmap[k] >= 64 || used[g_tabmap[k]] < 2)
+            continue;
+        for (j = 1; j < NKIND; j++)
+            if (moved[j] && j < 64 && !used[j]) {
+                used[g_tabmap[k]]--;
+                g_tabmap[k] = j;
+                used[j]++;
+                break;
+            }
+    }
+    for (k = 1; k < NKIND; k++)
+        if (g_tabmap[k] != k)
+            np += snprintf(np, sizeof g_tabmap_note - (size_t)(np - g_tabmap_note), "%s%s=%d",
+                           np == g_tabmap_note ? "" : " ", kname[k], g_tabmap[k]);
+}
+
+/* TABL resource holding the names of table <kind> (1 = BWD, 2 = GEO, ...) */
+int prj_table(int kind)
+{
+    if (kind < 0 || kind >= NKIND)
+        return kind;
+    if (g_tabmap_state == 0) {
+        g_tabmap_state = 1;
+        detect_tables();
+        g_tabmap_state = 2;
+    }
+    if (g_tabmap_state == 1)
+        return kind;
+    return g_tabmap[kind];
+}
+
+/* "" for the Mercenaries numbering, otherwise e.g. "BWD=2 GEO=1" */
+const char *prj_table_note(void)
+{
+    prj_table(1);
+    return g_tabmap_note;
+}
+
 /* 114a0 / 11654 : look a name up in symbol table <table> */
 int prj_symbol(int table, const char *name)
 {
-    uint32_t va = prj_load("TABL", table);
+    uint32_t va = prj_load("TABL", prj_table(table));
     uint8_t key[12];
     int i, j, count;
     uint8_t *p;
@@ -200,7 +438,7 @@ char *prj_symbol_name(int table, int id, char *out)
     int i, j, count;
     if (!out)
         return NULL;
-    va = prj_load("TABL", table);
+    va = prj_load("TABL", prj_table(table));
     if (!va)
         return NULL;
     p = M(va);

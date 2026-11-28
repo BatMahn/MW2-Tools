@@ -635,6 +635,7 @@ The ammunition table ends with an empty word, so an empty name looks up as 0.
 ```
 bwd2wld [/p=projdir] input.bwd [output.wld | -]     one file
 bwd2wld [/p=projdir] mission.mwm [outdir]           every BWD (and the texts) of a mission archive
+bwd2wld [/p=projdir] directory [outdir]             every .bwd file in a folder (default: the same folder)
 bwd2wld [/p=projdir] /all [outdir]                  every BWD in MW2.PRJ (default outdir: wld)
 ```
 

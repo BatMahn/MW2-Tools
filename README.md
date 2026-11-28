@@ -47,6 +47,10 @@ same code.
   an alliance or star list isn't closed with `end`. The port stops instead.
 * **File names are case-insensitive** on every OS, as they were on DOS.
   `/p=` also accepts a trailing `/` or `\`.
+* **Symbol table numbering is detected** from the project instead of
+  being fixed, so projects other than Mercenaries' work (see bwd2wld
+  below). With the Mercenaries `MW2.PRJ` the result is the original's
+  numbering.
 * **`set_collision -1`** is accepted. It sets the start-up value again,
   which the retail BWDs use but the DOS WASM can't produce after the first
   `set_collision`. The DOS WASM ignores the line with a warning.
@@ -97,7 +101,15 @@ cp dem1.mwm /path/to/Mercs/MERCS/MISSIONS/
 ```
 bwd2wld [/p=projdir] input.bwd [output.wld | -]     one file
 bwd2wld [/p=projdir] mission.mwm [outdir]           a whole mission archive
+bwd2wld [/p=projdir] directory [outdir]             every .bwd file in a folder
 bwd2wld [/p=projdir] /all [outdir]                  every BWD in MW2.PRJ
+```
+
+In directory mode the `.wld` files are written next to the `.bwd` files
+unless an output folder is given. For example, on Windows:
+
+```
+bwd2wld /p=C:\MW2 C:\MW2\missions C:\MW2\missions-wld
 ```
 
 For example, to get every Mercenaries mission as WLD source, and one
@@ -107,6 +119,17 @@ multiplayer mission as an editable folder:
 bwd2wld /p=/path/to/Mercs/MERCS /all mercs-wld
 bwd2wld /p=/path/to/Mercs/MERCS /path/to/Mercs/MERCS/MISSIONS/FRE3.MWM fre3
 ```
+
+**Other MW2-engine projects.** The Mercenaries WASM has the numbers of
+`MW2.PRJ`'s symbol tables built in (BWD names in table 1, GEO in table 2,
+and so on), but the original *MechWarrior 2* `MW2.PRJ` numbers them
+differently. Reading it with the built-in numbers gives every BWD the name
+of an unrelated resource, such as `fm1_head` for a mission file. Both
+`wasm` and `bwd2wld` now work the numbering out from the project itself:
+BWD files store the names of the files they include next to their resource
+numbers, and the table that matches those pairs is the right one. When a
+project differs from Mercenaries, both tools print the numbering they use
+(e.g. `BWD=2 GEO=1`). For the Mercenaries `MW2.PRJ` nothing changes.
 
 BWD files don't keep names, so objects come out as `o<n>_`, stars as
 `st<n>` and alliances as `al<n>`. Lines starting with `#!` mark anything

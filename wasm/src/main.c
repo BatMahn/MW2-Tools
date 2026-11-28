@@ -93,7 +93,13 @@ static int open_project(void)
     } else {
         snprintf(path, sizeof path, "%s", "mw2.prj");
     }
-    return prj_open(path) == 0;
+    if (prj_open(path) != 0)
+        return 0;
+    /* port addition: projects other than Mercenaries' number their symbol
+       tables differently (see prj.c) */
+    if (prj_table_note()[0])
+        W_PRINTF("Note - project symbol tables are numbered %s\n", prj_table_note());
+    return 1;
 }
 
 static void pad4(FILE *f)

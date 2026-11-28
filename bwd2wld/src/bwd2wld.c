@@ -30,6 +30,13 @@
 #include <string.h>
 #include <stdarg.h>
 #include <math.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#ifdef _MSC_VER
+#include <io.h>
+#else
+#include <dirent.h>
+#endif
 #include "../../wasm/src/wasm.h"
 
 #define B2W_VERSION "1.0"
@@ -120,7 +127,7 @@ static const char *symname(int table, int id)
 {
     static char name[8][16];
     static int k;
-    uint32_t va = prj_load("TABL", table);
+    uint32_t va = prj_load("TABL", prj_table(table));
     uint8_t *p;
     int i, j, count;
     if (!va || id < 0)
@@ -1481,6 +1488,7 @@ static void usage(void)
     printf("bwd2wld %s - BWD to WLD decompiler for MechWarrior 2 / Mercenaries\n\n"
            "usage: bwd2wld [/p=projdir] input.bwd [output.wld | -]\n"
            "       bwd2wld [/p=projdir] mission.mwm [outdir]\n"
+           "       bwd2wld [/p=projdir] directory [outdir]\n"
            "       bwd2wld [/p=projdir] /all [outdir]\n\n"
            "  /p=projdir  directory holding MW2.PRJ (default: MW2PROJ, then the\n"
            "              current directory)\n"
@@ -1488,6 +1496,7 @@ static void usage(void)
            "              \"-\" writes to stdout\n"
            "  mission.mwm every BWD in a mission archive (default outdir: the\n"
            "              archive name without .mwm)\n"
+           "  directory   every .bwd file in a folder (default outdir: the same folder)\n"
            "  /all        every BWD in MW2.PRJ (default outdir: wld)\n\n"
            "Exit code 0 when every WLD reassembles to the same BWD, 1 when something\n"
            "could not be expressed (see the \"#!\" lines), 2 on errors.\n", B2W_VERSION);
@@ -1546,7 +1555,7 @@ static void lower(char *s)
 /* every BWD resource of MW2.PRJ */
 static int do_all(const char *dir)
 {
-    uint32_t va = prj_load("TABL", TBL_BWD);
+    uint32_t va = prj_load("TABL", prj_table(TBL_BWD));
     uint8_t *p;
     int i, j, count, rc = 0, n = 0, bad = 0;
     if (!va) {
@@ -1622,6 +1631,90 @@ static int do_mwm(const uint8_t *t, long len, const char *dir)
     return rc;
 }
 
+/* every *.bwd file in a directory */
+static int bwd_file(const char *n)
+{
+    size_t l = strlen(n);
+    return l > 4 && w_stricmp(n + l - 4, ".bwd") == 0;
+}
+
+static int do_one_file(const char *dir, const char *name, const char *outdir, int *n, int *bad)
+{
+    char in[1400], path[1400], stem[300];
+    FILE *f;
+    long len;
+    uint8_t *data;
+    int r;
+    snprintf(in, sizeof in, "%s/%s", dir, name);
+    if ((f = fopen(in, "rb")) == NULL)
+        return 2;
+    fseek(f, 0, SEEK_END);
+    len = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    data = (uint8_t *)calloc(1, (size_t)len + 16);
+    if (!data || fread(data, 1, (size_t)len, f) != (size_t)len) {
+        fclose(f);
+        free(data);
+        return 2;
+    }
+    fclose(f);
+    snprintf(stem, sizeof stem, "%.*s", (int)(strlen(name) - 4), name);
+    lower(stem);
+    snprintf(path, sizeof path, "%s/%s.wld", outdir, stem);
+    r = decompile_to(name, data, (uint32_t)len, path);
+    free(data);
+    (*n)++;
+    if (r) (*bad)++;
+    return r;
+}
+
+static int do_dir(const char *dir, const char *outdir)
+{
+    int rc = 0, n = 0, bad = 0, r;
+    make_dir(outdir);
+#ifdef _MSC_VER
+    {
+        char pat[1400];
+        struct _finddata_t fd;
+        intptr_t h;
+        snprintf(pat, sizeof pat, "%s\\*", dir);
+        h = _findfirst(pat, &fd);
+        if (h != -1) {
+            do {
+                if (!(fd.attrib & _A_SUBDIR) && bwd_file(fd.name)) {
+                    r = do_one_file(dir, fd.name, outdir, &n, &bad);
+                    if (r > rc) rc = r;
+                }
+            } while (_findnext(h, &fd) == 0);
+            _findclose(h);
+        }
+    }
+#else
+    {
+        DIR *d = opendir(dir);
+        struct dirent *e;
+        if (!d) {
+            fprintf(stderr, "bwd2wld: cannot read directory %s\n", dir);
+            return 2;
+        }
+        while ((e = readdir(d)) != NULL)
+            if (bwd_file(e->d_name)) {
+                r = do_one_file(dir, e->d_name, outdir, &n, &bad);
+                if (r > rc) rc = r;
+            }
+        closedir(d);
+    }
+#endif
+    fprintf(stderr, "bwd2wld: %d files written to %s, %d with notes\n", n, outdir, bad);
+    return rc;
+}
+
+static int is_dir(const char *p)
+{
+    struct stat st;
+    return stat(p, &st) == 0 && (st.st_mode & S_IFMT) == S_IFDIR;
+}
+
 int main(int argc, char **argv)
 {
     const char *in = NULL, *outname = NULL, *proj = NULL;
@@ -1662,9 +1755,13 @@ int main(int argc, char **argv)
         fprintf(stderr, "bwd2wld: cannot open project file %s\n", path);
         return 2;
     }
+    if (prj_table_note()[0])
+        fprintf(stderr, "bwd2wld: this project numbers its symbol tables differently (%s)\n", prj_table_note());
     g_quiet = 1;
     if (all)
         return do_all(outname ? outname : "wld");
+    if (is_dir(in))
+        return do_dir(in, outname ? outname : in);
 
     f = w_fopen_ci(in, "rb");
     if (!f) {
